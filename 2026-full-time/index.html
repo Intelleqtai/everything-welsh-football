@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/site-navigation.css">
+<script src="/site-navigation.js" defer></script>
+<title>Your club's 2026 Full Time | Everything Welsh Football</title>
+<meta name="description" content="Your club's 2026 in crowds. Pick your club, pick a style, download the posts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<!-- Shared website navigation -->
+<div class="site-header"><div class="site-header-inner">
+<a class="site-brand" href="/" aria-label="Everything Welsh Football home">EVERYTHING <span>WELSH FOOTBALL</span></a>
+<button class="site-menu-toggle" aria-expanded="false" aria-controls="site-navigation">Menu <span aria-hidden="true">☰</span></button>
+<nav id="site-navigation" class="site-navigation" aria-label="Main navigation">
+<a href="/">Attendance study</a><a href="/2026-27/">2026/27 dashboard</a><a href="/2026-full-time/" aria-current="page">2026 Full Time</a>
+</nav><button class="site-theme" aria-label="Switch colour theme" title="Switch colour theme">◐</button>
+</div></div>
+
+<main class="yd-page">
+  <header class="yd-hero">
+    <p class="eyebrow">Cymru Premier · 2026 in crowds</p>
+    <h1>Your club's 2026 Full Time</h1>
+    <p class="lede">Your club's 2026 in crowds. Pick your club, pick a style, download the posts.</p>
+  </header>
+
+  <section class="step" aria-labelledby="s1">
+    <h2 id="s1"><span class="n">1</span> Pick your club</h2>
+    <div id="clubs" class="clubs" role="group" aria-label="Clubs"></div>
+  </section>
+
+  <section class="step" id="stepStyle" aria-labelledby="s2">
+    <h2 id="s2"><span class="n">2</span> Pick a style</h2>
+    <div id="styles" class="styles" role="group" aria-label="Style"></div>
+    <div class="fmt" role="group" aria-label="Format">
+      <button type="button" data-fmt="feed" aria-pressed="true">Feed <small>1080 × 1350</small></button>
+      <button type="button" data-fmt="story" aria-pressed="false">Story <small>1080 × 1920</small></button>
+    </div>
+  </section>
+
+  <section class="step" id="stepGallery" aria-labelledby="s3" hidden>
+    <div class="gal-head">
+      <h2 id="s3"><span class="n">3</span> <span id="galTitle">Download the posts</span></h2>
+      <div class="gal-actions">
+        <button type="button" id="dlAll" class="btn primary">Download all</button>
+        <span id="dlStatus" class="status" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+    <div id="gallery" class="gallery"></div>
+  </section>
+
+  <p class="note" id="note"></p>
+</main>
+
+<script src="vendor/html-to-image.js"></script>
+<script src="vendor/fflate.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
