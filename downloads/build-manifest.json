@@ -1,14 +1,14 @@
 {
-  "reviewed": "2026-11-25",
-  "through": "2026-11-24",
-  "currentSeasonMatches": 136,
-  "currentSeasonRecorded": 135,
-  "currentSeasonTotal": 81014.0,
-  "studyRecorded": 1204,
+  "reviewed": "2026-12-18",
+  "through": "2026-12-09",
+  "currentSeasonMatches": 151,
+  "currentSeasonRecorded": 148,
+  "currentSeasonTotal": 86232.0,
+  "studyRecorded": 1217,
   "hashes": {
-    "downloads/matches.csv": "1941f4a6f4796d10f7c9abfc6142e59cf20e742e53de108ec58d180c27ab773f",
-    "downloads/data.json": "88fbd252a7d937574dce50916e835c9abeb083b8e1296a32dfd9f41674b5e2a4",
-    "2026-27/data.json": "9108a50c5e38077b1b323f2fc2e8aacdaea46030c8e64e6fcb506bde3d1cd789",
-    "2026-27/matches.csv": "30b37eaf206e901d0bcfaf706acf239d7c161eb1b0bdc5fd07b4390ba09855e1"
+    "downloads/matches.csv": "8c59948375f06ba2d27a87c9d13a7debf13d98ee6a7d0d3359fa1dc94503b88f",
+    "downloads/data.json": "9b761d4c160097ae0d764f3d232b0742bfd7c0d40b201637db82af6b103e0a6d",
+    "2026-27/data.json": "742eda052179747e79d23cb2280ffcd0f60f179777e64bea6794d3740c2ed94c",
+    "2026-27/matches.csv": "f2005e51d2a4492fc556e6610ab89bba9641dc9ddd2529e1309d9d5bc7cc1a2d"
   }
 }

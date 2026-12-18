@@ -2,13 +2,13 @@
 
 Standalone addition at `/2026-27/`. The original historical match values and COVID exclusions are retained. As authorised on 13 October, both pages and all downloads now rebuild together using `study-tools/build_site.py`; current-season data and all derived study results are refreshed. Analytics configuration is unchanged. The shared header links the study and dashboard, includes a mobile menu, and stores a consistent theme preference.
 
-Snapshot through **24 November 2026**, reviewed **25 November 2026**: all 136 played games in rounds 1–17, with 135 published attendances. The rearranged MD14 fixture Holywell v Penybont was played on 24 November (298), so rounds 1–15 now contain every club pairing. Barry v Haverfordwest (24 October) remains awaiting attendance; a blank is not zero.
+Snapshot through **9 December 2026**, reviewed **18 December 2026**: all 151 played games in rounds 1–19 (including the rearranged Holywell v Llandudno on 9 December), with 148 published attendances. Caernarfon v Haverfordwest (5 December) was abandoned and is excluded until replayed. Barry v Haverfordwest (24 October), Barry v Caernarfon (28 November) and Llandudno v Cambrian (5 December) remain awaiting attendance; a blank is not zero.
 
 Added 17 fixtures. Dates, results, local kickoffs, attendances and available venues were checked in the browser on Football Web Pages. Flint v Holywell (890) and Cardiff Met v Penybont (413) have since been published there. All 119 earlier records were rechecked against the source; the only difference is the documented Penybont v TNS correction to 1,025.
 
-Current recorded total: 81,014 / 135 = 600.1037, +31.5176% against the published 2025/26 full-season average (87,608 / 192). Penybont: 8,945 / 9 = 993.8889; without the 2,666 Big Bont Bash: 6,279 / 8 = 784.8750, +97.6704% against 6,353 / 16 last season. The Bash remains in actual totals and growth and is excluded from conditions and models.
+Current recorded total: 86,232 / 148 = 582.6486, +27.6922% against the published 2025/26 full-season average (87,608 / 192). Penybont: 8,945 / 9 = 993.8889; without the 2,666 Big Bont Bash: 6,279 / 8 = 784.8750, +97.6704% against 6,353 / 16 last season. The Bash remains in actual totals and growth and is excluded from conditions and models.
 
-Weather is complete for all 136 matches, with no earlier classification revised. It remains reanalysis, not observed stadium readings. Regional clash calendars and Welsh school-term coverage reviewed through 24 November. Holywell's Bartons North Wales Stadium is the sponsored name of Halkyn Road, so travel and weather mapping are unchanged.
+Weather is complete for all 151 matches, with no earlier classification revised. It remains reanalysis, not observed stadium readings. Regional clash calendars and Welsh school-term coverage reviewed through 9 December. Holywell's Bartons North Wales Stadium is the sponsored name of Halkyn Road, so travel and weather mapping are unchanged.
 
 ## Sources and updates
 

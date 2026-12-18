@@ -1,9 +1,9 @@
 {
-  "reviewed": "2026-11-25",
+  "reviewed": "2026-12-18",
   "from": "2026-09-06",
-  "through": "2026-11-24",
+  "through": "2026-12-09",
   "clash_definition": "Home match on same calendar date; North uses Wrexham, South/Mid use Cardiff City, Swansea City and Newport County. No overlap-time or nearest-ground claim.",
-  "schedule_coverage": "Published all-competition fixture calendars checked through 24 November; prior verified fixtures retained. Same-date regional home fixtures only, not kickoff overlap.",
+  "schedule_coverage": "Published all-competition fixture calendars checked through 9 December; prior verified fixtures retained. Same-date regional home fixtures only, not kickoff overlap.",
   "schedule_sources": [
     "https://www.footballwebpages.co.uk/wrexham/fixtures-results",
     "https://www.footballwebpages.co.uk/cardiff-city/fixtures-results",
@@ -172,6 +172,42 @@
       "date": "2026-11-21",
       "opponent": "Swindon Town",
       "source": "https://www.footballwebpages.co.uk/match/2026-2027/league-two/newport-county/swindon-town/569165"
+    },
+    {
+      "club": "Wrexham",
+      "date": "2026-11-28",
+      "opponent": "Portsmouth",
+      "source": "https://www.footballwebpages.co.uk/match/2026-2027/championship/wrexham/portsmouth/568089"
+    },
+    {
+      "club": "Newport County",
+      "date": "2026-12-01",
+      "opponent": "Walsall",
+      "source": "https://www.footballwebpages.co.uk/match/2026-2027/league-two/newport-county/walsall/569189"
+    },
+    {
+      "club": "Cardiff City",
+      "date": "2026-12-05",
+      "opponent": "Lincoln City",
+      "source": "https://www.footballwebpages.co.uk/match/2026-2027/championship/cardiff-city/lincoln-city/568093"
+    },
+    {
+      "club": "Wrexham",
+      "date": "2026-12-08",
+      "opponent": "Charlton Athletic",
+      "source": "https://www.footballwebpages.co.uk/match/2026-2027/championship/wrexham/charlton-athletic/568109"
+    },
+    {
+      "club": "Swansea City",
+      "date": "2026-11-29",
+      "opponent": "Cardiff City",
+      "source": "https://www.footballwebpages.co.uk/match/2026-2027/championship/swansea-city/cardiff-city/589374"
+    },
+    {
+      "club": "Swansea City",
+      "date": "2026-12-08",
+      "opponent": "Bolton Wanderers",
+      "source": "https://www.footballwebpages.co.uk/match/2026-2027/championship/swansea-city/bolton-wanderers/568106"
     }
   ],
   "school_term": {
@@ -201,7 +237,7 @@
     },
     {
       "from": "2026-11-02",
-      "through": "2026-11-24",
+      "through": "2026-12-09",
       "in_school_holiday": 0,
       "label": "Term time",
       "source": "https://www.gov.wales/approved-school-term-dates-2026-2027-html",
