@@ -37,14 +37,9 @@ with zipfile.ZipFile(ROOT/'downloads/reproducible-study.zip','w',zipfile.ZIP_DEF
    if p.is_file() and '__pycache__' not in p.parts:z.write(p,p.relative_to(ROOT))
  for path in ['downloads/matches.csv','downloads/data.json','downloads/clubs.csv','downloads/travel_matrix.csv','index.html','atlas.html','CNAME','analytics.js','site-navigation.css','site-navigation.js']:
   z.write(ROOT/path,path)
-# 2026 Full Time page: its review.json is generated from the freshly built data and verified a second way; any failure stops the build.
-(ROOT/'2026-full-time').mkdir(exist_ok=True)
-run(sys.executable,'study-tools/review/build_review.py','--repo',str(ROOT),'--out',str(ROOT/'2026-full-time/review.json'))
-run(sys.executable,'study-tools/review/verify_review.py',str(ROOT),str(ROOT/'2026-full-time/review.json'))
 site=ROOT/'_site'
 if site.exists():shutil.rmtree(site)
 site.mkdir()
 for name in ['index.html','atlas.html','CNAME','analytics.js','site-navigation.css','site-navigation.js']:shutil.copyfile(ROOT/name,site/name)
 for name in ['downloads','2026-27']:shutil.copytree(ROOT/name,site/name,ignore=shutil.ignore_patterns('__pycache__'))
-shutil.copytree(ROOT/'2026-full-time',site/'2026-full-time',ignore=shutil.ignore_patterns('__pycache__','.DS_Store'))
 print('VALIDATED SITE READY:',json.dumps(manifest))

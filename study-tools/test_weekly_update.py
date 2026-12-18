@@ -3,7 +3,7 @@ import tempfile,pathlib,shutil,subprocess,sys,csv,json,re
 root=pathlib.Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory(prefix='ewf-weekly-') as tmp:
  dest=pathlib.Path(tmp)
- for name in ['study-tools','2026-27','downloads','2026-full-time']:
+ for name in ['study-tools','2026-27','downloads']:
   shutil.copytree(root/name,dest/name,ignore=shutil.ignore_patterns('__pycache__','reproducible-study.zip'))
  for name in ['index.html','atlas.html','CNAME','analytics.js','site-navigation.css','site-navigation.js']:
   shutil.copyfile(root/name,dest/name)
