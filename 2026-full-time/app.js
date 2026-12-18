@@ -57,21 +57,105 @@
     document.querySelectorAll('.fmt button').forEach(function (b) { b.addEventListener('click', function () { state.fmt = b.dataset.fmt; render(false); }); });
   }
 
+  /* ---------- phone-safe previews: few live iframes, built one at a time, destroyed when far away ---------- */
+  var IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isPhone = function () { return matchMedia('(max-width:767px)').matches; };
+  var maxLive = function () { return isPhone() ? 4 : 8; };
+  var live = [], queue = [], loading = null, frames = [];
+  function say(msg, bad) { var st = $('#dlStatus'); st.textContent = msg || ''; st.className = 'status' + (bad ? ' err' : ''); }
+
   function fitFrame(frame) {
     var f = frame.querySelector('iframe'); if (!f) return;
     f.style.transform = 'scale(' + (frame.clientWidth / 1080) + ')';
   }
+  function dist(fr) { var r = fr.getBoundingClientRect(); return Math.abs((r.top + r.bottom) / 2 - innerHeight / 2); }
+  function destroy(fr) {
+    var f = fr.querySelector('iframe');
+    if (f) { try { f.src = 'about:blank'; } catch (e) {} f.remove(); }
+    fr._live = false; live = live.filter(function (x) { return x !== fr; });
+    queue = queue.filter(function (x) { return x !== fr; });
+    var ph = fr.querySelector('.ph'); if (!ph) { ph = el('div', { 'class': 'ph' }); fr.appendChild(ph); } ph.textContent = 'Card preview';
+    if (loading === fr) loading = null;
+  }
+  function pump() {
+    if (loading) return;
+    queue.sort(function (a, b) { return dist(a) - dist(b); });
+    var fr = queue.shift(); if (!fr) return;
+    if (live.length >= maxLive()) {
+      var victims = live.filter(function (x) { return !x._vis; }).sort(function (a, b) { return dist(b) - dist(a); });
+      if (!victims.length) { queue.unshift(fr); return; }  /* everything live is on screen: wait */
+      destroy(victims[0]);
+    }
+    var f = el('iframe', { title: fr._label + ' card preview', width: '1080', height: String(H()), tabindex: '-1', 'aria-hidden': 'true', src: fr._url + '&preview=1' });
+    f.style.width = '1080px'; f.style.height = H() + 'px';
+    fr.insertBefore(f, fr.firstChild); fitFrame(fr); fr._live = true; live.push(fr); loading = fr;
+    var ph = fr.querySelector('.ph'); if (ph) ph.textContent = 'Drawing card';
+    var done = function (okay) {
+      if (loading === fr) loading = null;
+      var p2 = fr.querySelector('.ph');
+      if (okay) { if (p2) p2.remove(); } else { if (p2) p2.textContent = 'Could not draw this card. Tap to retry.'; fr._failed = true; destroyIframeOnly(fr); }
+      pump();
+    };
+    var to = setTimeout(function () { done(false); }, 20000);
+    f.addEventListener('load', function () { try { f.contentWindow.ydReady.then(function () { clearTimeout(to); done(true); }, function () { clearTimeout(to); done(false); }); } catch (e) { clearTimeout(to); done(false); } });
+  }
+  function destroyIframeOnly(fr) { var f = fr.querySelector('iframe'); if (f) { try { f.src = 'about:blank'; } catch (e) {} f.remove(); } fr._live = false; live = live.filter(function (x) { return x !== fr; }); }
+  function want(fr) { if (!fr._live && queue.indexOf(fr) < 0) { fr._failed = false; queue.push(fr); } pump(); }
 
-  function exportFrom(win) { return win.ydExport(); }
-  function save(blob, name) {
+  /* ---------- export: one hidden full-size iframe, reused card by card and torn down afterwards ---------- */
+  var xf = null, lock = Promise.resolve();
+  function dropExportFrame() { if (xf) { try { xf.src = 'about:blank'; } catch (e) {} xf.remove(); xf = null; } }
+  function exportCard(url) {
+    var job = lock.then(function () {
+      return new Promise(function (ok, no) {
+        if (!xf) { xf = el('iframe', { 'aria-hidden': 'true', tabindex: '-1', title: 'export' }); xf.style.cssText = 'position:fixed;left:-20000px;top:0;border:0;visibility:hidden'; document.body.appendChild(xf); }
+        var f = xf, h = /fmt=story/.test(url) ? 1920 : 1350; f.style.width = '1080px'; f.style.height = h + 'px';
+        var to = setTimeout(function () { no(new Error('timeout')); }, 45000);
+        f.onload = function () {
+          if (f.src === 'about:blank' || !f.contentWindow || !f.contentWindow.ydExport) return;
+          f.onload = null;
+          f.contentWindow.ydExport().then(function (b) { return b.arrayBuffer(); }).then(function (buf) { clearTimeout(to); ok(buf); }, function (e) { clearTimeout(to); no(e); });
+        };
+        f.src = url;
+      });
+    });
+    lock = job.then(function () { if (xf) xf.src = 'about:blank'; return new Promise(function (r) { setTimeout(r, 60); }); }, function () { dropExportFrame(); });
+    return job;
+  }
+
+  /* ---------- delivering a file: normal download, or a save sheet on iPhone/iPad ---------- */
+  function fileObj(buf, name, type) { var blob = new Blob([buf], { type: type }); try { return { blob: blob, file: new File([blob], name, { type: type }) }; } catch (e) { return { blob: blob, file: null }; } }
+  function anchorSave(blob, name) {
     var a = el('a', { href: URL.createObjectURL(blob), download: name }); document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 10000);
   }
-  function loadFrame(fr) {
-    if (fr.dataset.loaded) return; fr.dataset.loaded = '1';
-    var f = fr.querySelector('iframe'); f.src = f.dataset.src;
-    f.addEventListener('load', function () { var ph = fr.querySelector('.ph'); try { f.contentWindow.ydReady.then(function () { if (ph) ph.remove(); }, function () { if (ph) ph.textContent = 'Could not draw this card'; }); } catch (e) {} });
+  var sheetOpener = null;
+  function openSheet(o, name, isZip) {
+    closeSheet(); sheetOpener = document.activeElement;
+    var url = URL.createObjectURL(o.blob), canShare = !!(o.file && navigator.canShare && navigator.canShare({ files: [o.file] }));
+    var kids = [el('h3', { text: isZip ? 'Your zip is ready' : 'Your card is ready' })];
+    if (!isZip) { kids.push(el('img', { src: url, alt: 'Finished card. Press and hold to save.' })); kids.push(el('p', { text: 'Press and hold the picture, then choose Save to Photos.' })); }
+    else kids.push(el('p', { text: 'Tap Save to put the zip in Files.' }));
+    var row = el('div', { 'class': 'row' });
+    var save = el('button', { type: 'button', 'class': 'btn primary', text: canShare ? 'Share or save' : 'Save' });
+    save.addEventListener('click', function () {
+      if (canShare) navigator.share({ files: [o.file] }).catch(function () {}); else anchorSave(o.blob, name);
+    });
+    var close = el('button', { type: 'button', 'class': 'btn', text: 'Close' }); close.addEventListener('click', closeSheet);
+    row.appendChild(save); row.appendChild(close); kids.push(row);
+    var box = el('div', { 'class': 'sheet-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Save' }, kids);
+    var sh = el('div', { 'class': 'sheet', id: 'sheet' }, [box]); sh._url = url;
+    sh.addEventListener('click', function (e) { if (e.target === sh) closeSheet(); });
+    document.body.appendChild(sh); close.focus();
   }
+  function closeSheet() { var sh = $('#sheet'); if (!sh) return; URL.revokeObjectURL(sh._url); sh.remove(); if (sheetOpener && sheetOpener.focus) sheetOpener.focus(); }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+  function deliver(buf, name, isZip) {
+    var o = fileObj(buf, name, isZip ? 'application/zip' : 'image/png');
+    if (IOS) openSheet(o, name, isZip); else anchorSave(o.blob, name);
+  }
+
+  function friendly(e) { return /timeout/.test(String(e && e.message || e)) ? 'That took too long. Close other tabs and try again.' : 'Could not make that file. Please try again, or pick another style.'; }
 
   function render(scroll) {
     if (!review) return;
@@ -82,56 +166,56 @@
     syncUrl();
     var sec = $('#stepGallery'), gal = $('#gallery');
     if (scaleObs) scaleObs.disconnect(); if (lazyObs) lazyObs.disconnect();
-    gal.textContent = '';
+    frames.forEach(destroy); frames = []; live = []; queue = []; loading = null;
+    gal.textContent = ''; dropExportFrame();
     if (!club) { sec.hidden = true; return; }
     sec.hidden = false;
     var sty = STYLES.filter(function (s) { return s.id === state.style; })[0];
     $('#galTitle').textContent = club.short + ', ' + sty.name + ' style';
-    $('#dlStatus').textContent = '';
+    say('');
     scaleObs = new ResizeObserver(function (es) { es.forEach(function (e) { fitFrame(e.target); }); });
-    lazyObs = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { loadFrame(e.target); lazyObs.unobserve(e.target); } }); }, { rootMargin: '500px 0px' });
+    lazyObs = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { var fr = e.target; fr._vis = e.isIntersecting; if (e.isIntersecting) want(fr); else if (fr._live || queue.indexOf(fr) >= 0) destroy(fr); });
+      pump();
+    }, { rootMargin: isPhone() ? '50% 0px' : '100% 0px' });
     order(club).forEach(function (id, i) {
-      var url = hostUrl(club, state.style, id, state.fmt);
-      var f = el('iframe', { title: (LABEL[id] || id) + ' card preview', width: '1080', height: String(H()), 'data-src': url, tabindex: '-1', 'aria-hidden': 'true' });
-      f.style.width = '1080px'; f.style.height = H() + 'px';
-      var fr = el('div', { 'class': 'frame ' + state.fmt }, [f, el('div', { 'class': 'ph', text: 'Drawing card' })]);
+      var label = LABEL[id] || id;
+      var fr = el('div', { 'class': 'frame ' + state.fmt, role: 'img', 'aria-label': label + ' card preview' }, [el('div', { 'class': 'ph', text: 'Card preview' })]);
+      fr._url = hostUrl(club, state.style, id, state.fmt); fr._label = label;
+      fr.addEventListener('click', function () { if (fr._failed) want(fr); });
       var btn = el('button', { type: 'button', 'class': 'btn', text: 'Download PNG' });
-      btn.setAttribute('aria-label', 'Download PNG: ' + (LABEL[id] || id));
+      btn.setAttribute('aria-label', 'Download PNG: ' + label);
       btn.addEventListener('click', function () {
-        btn.disabled = true; var old = btn.textContent; btn.textContent = 'Saving';
-        loadFrame(fr);
-        (function wait() { var w = f.contentWindow; if (!w || !w.ydExport) return setTimeout(wait, 150); exportFrom(w).then(function (b) { save(b, fileName(club, state.style, i, id, state.fmt)); }).catch(function () { $('#dlStatus').textContent = 'Could not save that card. Try again.'; }).then(function () { btn.disabled = false; btn.textContent = old; }); })();
+        if (busy) return; busy = true; btn.disabled = true; var old = btn.textContent; btn.textContent = 'Saving'; say('');
+        exportCard(fr._url).then(function (buf) { deliver(buf, fileName(club, state.style, i, id, state.fmt), false); })
+          .catch(function (e) { say(friendly(e), true); })
+          .then(function () { dropExportFrame(); busy = false; btn.disabled = false; btn.textContent = old; });
       });
-      gal.appendChild(el('div', { 'class': 'item' }, [fr, el('div', { 'class': 'cap' }, [el('span', { text: String(i + 1).padStart(2, '0') + ' ' + (LABEL[id] || id) }), btn])]));
+      frames.push(fr);
+      gal.appendChild(el('div', { 'class': 'item' }, [fr, el('div', { 'class': 'cap' }, [el('span', { text: String(i + 1).padStart(2, '0') + ' ' + label }), btn])]));
       scaleObs.observe(fr); lazyObs.observe(fr);
     });
     if (scroll) { var t = $('#stepStyle'); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
   }
 
-  /* render every card of the current selection one at a time in a hidden iframe, zip the PNGs */
-  function renderOffscreen(url) {
-    return new Promise(function (ok, no) {
-      var f = el('iframe', { src: url, width: '1080', height: String(H()), 'aria-hidden': 'true', tabindex: '-1' });
-      f.style.cssText = 'position:fixed;left:-20000px;top:0;width:1080px;height:' + H() + 'px;border:0';
-      f.addEventListener('load', function () { f.contentWindow.ydExport().then(function (b) { return b.arrayBuffer(); }).then(function (buf) { f.remove(); ok(buf); }, function (e) { f.remove(); no(e); }); });
-      document.body.appendChild(f);
-    });
-  }
   function downloadAll() {
     if (busy || !state.club) return; busy = true;
-    var club = state.club, style = state.style, fmt = state.fmt, ids = order(club), btn = $('#dlAll'), st = $('#dlStatus'), files = {};
+    var club = state.club, style = state.style, fmt = state.fmt, ids = order(club), btn = $('#dlAll'), files = {};
     btn.disabled = true;
     var chain = Promise.resolve();
     ids.forEach(function (id, i) {
-      chain = chain.then(function () { st.textContent = 'Drawing ' + (i + 1) + ' of ' + ids.length; return renderOffscreen(hostUrl(club, style, id, fmt)); })
+      chain = chain.then(function () { say('Drawing ' + (i + 1) + ' of ' + ids.length); return exportCard(hostUrl(club, style, id, fmt)); })
         .then(function (buf) { files[fileName(club, style, i, id, fmt)] = [new Uint8Array(buf), { level: 0 }]; });
     });
     chain.then(function () {
+      dropExportFrame();
       var zip = fflate.zipSync(files);
-      save(new Blob([zip], { type: 'application/zip' }), 'fulltime-2026_' + slug(club.short) + '_' + style + '_' + fmt + '.zip');
-      st.textContent = ids.length + ' PNGs saved in one zip';
-    }).catch(function () { st.textContent = 'Could not build the zip. Try again.'; }).then(function () { busy = false; btn.disabled = false; });
+      deliver(zip, 'fulltime-2026_' + slug(club.short) + '_' + style + '_' + fmt + '.zip', true);
+      say(ids.length + ' PNGs in one zip');
+    }).catch(function (e) { say(friendly(e), true); }).then(function () { dropExportFrame(); busy = false; btn.disabled = false; });
   }
+
+  window.addEventListener('unhandledrejection', function () { say('Something went wrong. Please try again.', true); });
 
   function prettyDate(iso) { var p = iso.split('-').map(Number); return p[2] + ' ' + MONTHS[p[1] - 1] + ' ' + p[0]; }
 

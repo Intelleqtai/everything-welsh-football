@@ -270,13 +270,10 @@ function chrome(x){
    <div class="abs mono" style="right:${x.dark?52:64}px;top:${x.dark?224:196}px;font-size:26px;color:${x.dark?T.dark:fg};border:3px solid ${x.dark?T.dark:fg};padding:4px 12px 2px;${x.dark?'background:#F1EADA':''}">${String(idx).padStart(2,'0')}/${String(total).padStart(2,'0')}</div>`;
 }
 function texture(x,u){
+  /* paper grain, speckle and blotches: pre-rasterised tiles (tex/*.png, made by gen_tex.js from the old feTurbulence filters) so no live SVG filter runs per card */
   const W=1080,H=x.H;
-  const defs=`<svg width="0" height="0" style="position:absolute"><defs>
-  <filter id="${u}g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/><feColorMatrix type="matrix" values="0 0 0 0 .1  0 0 0 0 .08  0 0 0 0 .06  1.6 0 0 0 -.62"/></filter>
-  <filter id="${u}s" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 .93  0 0 0 0 .90  0 0 0 0 .82  0 0 0 9 -6.55"/></filter>
-  <filter id="${u}b" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006 .01" numOctaves="3" seed="2"/><feColorMatrix type="matrix" values="0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .3  0 0 0 .9 -.32"/></filter></defs></svg>`;
-  const L=(f,op,bl)=>`<svg class="grain" width="${W}" height="${H}" style="opacity:${op};mix-blend-mode:${bl};z-index:50"><rect width="${W}" height="${H}" filter="url(#${u}${f})"/></svg>`;
-  return defs+L('b',.5,'multiply')+L('g',.55,'multiply')+L('s',.9,'normal');
+  const L=(f,op,bl)=>`<div class="grain tx-${f}" style="width:${W}px;height:${H}px;opacity:${op};mix-blend-mode:${bl};z-index:50"></div>`;
+  return L('b',.5,'multiply')+L('g',.55,'multiply')+L('s',.9,'normal');
 }
 function fit(root){
   const groups={};

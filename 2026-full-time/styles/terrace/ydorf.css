@@ -20,3 +20,4 @@
 .yd .small{font-weight:500;font-size:31px;line-height:1.18;letter-spacing:-.01em}
 .yd .small b{font-weight:800}
 .yd .grain{position:absolute;left:0;top:0;pointer-events:none}
+.yd .tx-g{background:url(tex/g.png) 0 0/256px 256px repeat}.yd .tx-s{background:url(tex/s.png) 0 0/256px 256px repeat}.yd .tx-b{background:url(tex/b.png) 0 0/100% 100% no-repeat}

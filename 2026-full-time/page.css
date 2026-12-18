@@ -66,3 +66,12 @@ h1{font-size:clamp(38px,9vw,64px);line-height:1;letter-spacing:-.03em;font-weigh
 @media (min-width:1000px){.gallery{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:380px){.club{font-size:13px;padding:8px}}
 @media (max-width:639px){.cap{flex-direction:column;align-items:stretch;gap:6px}.cap span{font-size:12px}.cap .btn{width:100%;padding:6px 8px}}
+.status.err{color:var(--hot)}
+.frame .ph{text-align:center;padding:12px;cursor:default}
+.sheet{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:16px;overflow:auto}
+.sheet-box{background:var(--panel);color:var(--ink);border-radius:12px;padding:18px;max-width:420px;width:100%;box-shadow:var(--shadow);font-family:Archivo,Arial,sans-serif}
+.sheet-box h3{margin:0 0 10px;font-size:18px}
+.sheet-box img{display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:8px;background:var(--panel-2)}
+.sheet-box p{margin:10px 0;font-size:14px;color:var(--ink-2)}
+.sheet-box .row{display:flex;gap:10px;flex-wrap:wrap}.sheet-box .row .btn{flex:1}
+@media (max-width:559px){.gallery{grid-template-columns:1fr}}

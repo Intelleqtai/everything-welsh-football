@@ -6,7 +6,7 @@ const puppeteer = require(process.env.PUPPETEER_PATH || path.join(process.env.HO
 const SITE = path.resolve(process.argv[2] || path.join(__dirname, '../../_site'));
 const OUT = path.resolve(process.argv[3] || path.join(__dirname, 'gate-out'));
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const PORT = +(process.env.GATE_PORT || 2599), BASE = `http://localhost:${PORT}/2026-full-time/`;
+const PORT = +(process.env.GATE_PORT || 2599), BASE = `http://localhost:${PORT}/2026-full-time/`, HOST = BASE + 'host.html';
 const STYLES = ['matchday', 'stadium', 'terrace'];
 const review = JSON.parse(fs.readFileSync(path.join(SITE, '2026-full-time/review.json')));
 const slug = s => s.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -22,14 +22,11 @@ const PROSE = ['unit', 'sentence', 'detail', 'label'];
 const allowedFor = club => { const set = new Set(); (JSON.stringify(club).match(/\d[\d,]*(?:\.\d+)?/g) || []).forEach(t => { const n = t.replace(/,/g, ''); const v = parseFloat(n); set.add(n); set.add(String(v)); if (n.includes('.')) { set.add(String(Math.round(v))); set.add(String(Math.floor(v))); set.add(String(Math.ceil(v))); } }); (JSON.stringify(review.league || {}).match(/\d[\d,]*(?:\.\d+)?/g) || []).forEach(t => { const n = t.replace(/,/g, ''); set.add(n); set.add(String(parseFloat(n))); }); return [...set]; };
 const BAD = /undefined|NaN|null|\[object|\u2014/i;
 
-async function inFrame(pg, i, want, H, allowed) {
-  return pg.evaluate(async (i, want, H, FIELDS, PROSE, allowed) => {
-    const fr = document.querySelectorAll('.frame')[i]; fr.scrollIntoView();
-    const f = fr.querySelector('iframe');
-    for (let t = 0; t < 150 && !(f.contentWindow && f.contentWindow.ydExport); t++) await new Promise(r => setTimeout(r, 200));
-    const w = f.contentWindow; if (!w || !w.ydExport) return { fatal: 'no export fn' };
+async function inFrame(pg, want, H, allowed) {
+  return pg.evaluate(async (want, H, FIELDS, PROSE, allowed) => {
+    const w = window; if (!w.ydExport) return { fatal: 'no export fn' };
     let blob; try { blob = await w.ydExport(); } catch (e) { return { fatal: 'export failed ' + e }; }
-    const doc = f.contentDocument, node = doc.getElementById('root').firstElementChild, nr = node.getBoundingClientRect();
+    const doc = document, node = doc.getElementById('root').firstElementChild, nr = node.getBoundingClientRect();
     const norm = s => String(s).toLowerCase().replace(/\s+/g, '');
     const text = node.innerText || '', ntext = norm(text);
     const missing = [];
@@ -55,14 +52,14 @@ async function inFrame(pg, i, want, H, allowed) {
     const buf = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let j = 0; j < buf.length; j += 8192) s += String.fromCharCode.apply(null, buf.subarray(j, j + 8192));
     const img = new Image(); img.src = URL.createObjectURL(blob); await img.decode();
     return { text, missing, over, strayNums, w: img.naturalWidth, h: img.naturalHeight, nw: Math.round(nr.width), nh: Math.round(nr.height), b64: btoa(s) };
-  }, i, want, H, FIELDS, PROSE, allowed);
+  }, want, H, FIELDS, PROSE, allowed);
 }
 
 (async () => {
   await new Promise(r => server.listen(PORT, r));
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, userDataDir: path.join(OUT, '.prof'), args: ['--no-sandbox', '--headless=new'] });
-  const pg = await browser.newPage(); await pg.setViewport({ width: 1280, height: 900 });
+  const pg = await browser.newPage(); 
   const consoleErrs = []; pg.on('console', m => { if (m.type() === 'error') consoleErrs.push(m.text()); }); pg.on('pageerror', e => consoleErrs.push('PAGEERR ' + e.message));
   let checked = 0; const fails = [];
   const fail = (...a) => { fails.push(a.join(' ')); console.log('FAIL', a.join(' ')); };
@@ -72,13 +69,13 @@ async function inFrame(pg, i, want, H, allowed) {
       const ids = club.cards.map(k => k.id).filter(i => i !== 'summary').concat(['summary']);
       for (const fmt of ['feed', 'story']) {
         const only = fmt === 'story' ? ['supporters', 'summary'] : ids;
-        await pg.goto(`${BASE}?club=${slug(club.short)}&style=${style}&fmt=${fmt}`, { waitUntil: 'load' });
-        await pg.waitForSelector('.frame');
         for (const id of only) {
           const i = ids.indexOf(id), card = club.cards.find(k => k.id === id), label = `${style}/${club.short}/${id}/${fmt}`;
           if (i < 0) { fail(label, 'card missing from page order'); continue; }
           const H = fmt === 'story' ? 1920 : 1350;
-          const r = await inFrame(pg, i, Object.assign({ __summary: id === 'summary' }, card.display || {}), H, allowedFor(club)); checked++;
+          await pg.setViewport({ width: 1080, height: H });
+          await pg.goto(`${HOST}?${new URLSearchParams({ style, club: club.name, card: id, fmt })}`, { waitUntil: 'load' });
+          const r = await inFrame(pg, Object.assign({ __summary: id === 'summary' }, card.display || {}), H, allowedFor(club)); checked++;
           if (r.fatal) { fail(label, r.fatal); continue; }
           if (r.w !== 1080 || r.h !== H) fail(label, `PNG ${r.w}x${r.h}`);
           if (r.nw !== 1080 || r.nh !== H) fail(label, `node ${r.nw}x${r.nh}`);
