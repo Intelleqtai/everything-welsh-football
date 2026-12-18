@@ -1,0 +1,22 @@
+/* 2026 Full Time "Terrace print" card kit. Fonts are self-hosted in ./fonts */
+@font-face{font-family:'Bricolage Grotesque';font-weight:200 800;font-style:normal;font-display:block;src:url(fonts/bricolage-grotesque-latin.woff2) format('woff2')}
+@font-face{font-family:'Space Mono';font-weight:400;font-style:normal;font-display:block;src:url(fonts/space-mono-400-latin.woff2) format('woff2')}
+@font-face{font-family:'Space Mono';font-weight:700;font-style:normal;font-display:block;src:url(fonts/space-mono-700-latin.woff2) format('woff2')}
+.yd{position:relative;width:1080px;overflow:hidden;background:var(--paper);font-family:'Bricolage Grotesque',sans-serif;font-weight:800;color:var(--dark);isolation:isolate;text-align:left;-webkit-font-smoothing:antialiased}
+.yd *{box-sizing:border-box;margin:0;padding:0}
+.yd .abs{position:absolute}
+.yd .rel{position:relative}
+.yd .body{position:absolute;left:64px;right:64px;display:flex;flex-direction:column;justify-content:center}
+.yd .mono{font-family:'Space Mono',monospace;font-weight:700;letter-spacing:.02em}
+.yd .num{line-height:.79;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.yd .mis{position:relative;display:inline-block;color:var(--main);isolation:isolate;white-space:nowrap}
+.yd .mis::before{content:attr(data-t);position:absolute;left:var(--dx,.022em);top:var(--dy,.017em);color:var(--shadow);z-index:-1;mix-blend-mode:multiply}
+.yd .sticker{display:block;object-fit:contain;object-position:left top;filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(8px 8px 0 var(--dark))}
+.yd .copy{font-weight:500;font-size:46px;line-height:1.12;letter-spacing:-.015em}
+.yd .copy b{font-weight:800}
+.yd .stamp{border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;line-height:1.02;background:var(--stampbg);color:var(--stampfg);border:6px double var(--stampfg)}
+.yd .pill{display:inline-block;align-self:flex-start;font-size:34px;border:3px solid var(--dark);padding:5px 14px 3px;margin-bottom:18px}
+.yd .tape{font-size:25px;background:#F1EADA;color:var(--dark);padding:10px 18px 8px;white-space:nowrap}
+.yd .small{font-weight:500;font-size:31px;line-height:1.18;letter-spacing:-.01em}
+.yd .small b{font-weight:800}
+.yd .grain{position:absolute;left:0;top:0;pointer-events:none}
