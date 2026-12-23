@@ -44,7 +44,8 @@
     });
   }).then(function () {
     node = document.getElementById('root').firstElementChild;
-    return Promise.all([document.fonts.ready, imagesReady(node)]);
+    /* Safari can leave fonts.ready / img.decode() pending in background iframes: never let that block the card. */
+    return Promise.race([Promise.all([document.fonts.ready, imagesReady(node)]), new Promise(function (r) { setTimeout(r, 8000); })]);
   }).then(function () {
     document.title = 'ready'; document.body.dataset.ready = '1';
     return { w: node.offsetWidth, h: node.offsetHeight };

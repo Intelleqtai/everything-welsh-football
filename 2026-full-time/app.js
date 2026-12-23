@@ -70,6 +70,7 @@
   }
   function dist(fr) { var r = fr.getBoundingClientRect(); return Math.abs((r.top + r.bottom) / 2 - innerHeight / 2); }
   function destroy(fr) {
+    fr._token = (fr._token || 0) + 1; /* cancels any pending load/timeout for this frame */
     var f = fr.querySelector('iframe');
     if (f) { try { f.src = 'about:blank'; } catch (e) {} f.remove(); }
     fr._live = false; live = live.filter(function (x) { return x !== fr; });
@@ -82,24 +83,41 @@
     queue.sort(function (a, b) { return dist(a) - dist(b); });
     var fr = queue.shift(); if (!fr) return;
     if (live.length >= maxLive()) {
-      var victims = live.filter(function (x) { return !x._vis; }).sort(function (a, b) { return dist(b) - dist(a); });
-      if (!victims.length) { queue.unshift(fr); return; }  /* everything live is on screen: wait */
-      destroy(victims[0]);
+      /* free the live card furthest from the middle of the screen, as long as it's further away than the one we want */
+      var victims = live.slice().sort(function (a, b) { return dist(b) - dist(a); });
+      if (!victims.length || dist(victims[0]) <= dist(fr)) { queue.unshift(fr); return; }
+      var v = victims[0]; destroy(v);
+      if (v._vis) queue.push(v);  /* still near the screen: it will come back when it's closer than the others */
     }
     var f = el('iframe', { title: fr._label + ' card preview', width: '1080', height: String(H()), tabindex: '-1', 'aria-hidden': 'true', src: fr._url + '&preview=1' });
     f.style.width = '1080px'; f.style.height = H() + 'px';
     fr.insertBefore(f, fr.firstChild); fitFrame(fr); fr._live = true; live.push(fr); loading = fr;
+    var token = fr._token = (fr._token || 0) + 1;
     var ph = fr.querySelector('.ph'); if (ph) ph.textContent = 'Drawing card';
+    var settled = false;
     var done = function (okay) {
+      if (settled) return; settled = true; clearTimeout(to);
+      if (fr._token !== token) { if (loading === fr) loading = null; pump(); return; } /* stale: frame was destroyed or reloaded since */
       if (loading === fr) loading = null;
       var p2 = fr.querySelector('.ph');
-      if (okay) { if (p2) p2.remove(); } else { if (p2) p2.textContent = 'Could not draw this card. Tap to retry.'; fr._failed = true; destroyIframeOnly(fr); }
+      if (okay) { fr._tries = 0; if (p2) p2.remove(); }
+      else {
+        destroyIframeOnly(fr);
+        fr._tries = (fr._tries || 0) + 1;
+        if (fr._vis && fr._tries < 3) { if (p2) p2.textContent = 'Drawing card'; queue.push(fr); }  /* retry automatically */
+        else { if (p2) p2.textContent = 'Could not draw this card. Tap to retry.'; fr._failed = true; }
+      }
       pump();
     };
-    var to = setTimeout(function () { done(false); }, 20000);
-    f.addEventListener('load', function () { try { f.contentWindow.ydReady.then(function () { clearTimeout(to); done(true); }, function () { clearTimeout(to); done(false); }); } catch (e) { clearTimeout(to); done(false); } });
+    var to = setTimeout(function () { done(false); }, IOS ? 45000 : 20000);
+    f.addEventListener('load', function () {
+      if (fr._token !== token) return;
+      try { f.contentWindow.ydReady.then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+    });
   }
   function destroyIframeOnly(fr) { var f = fr.querySelector('iframe'); if (f) { try { f.src = 'about:blank'; } catch (e) {} f.remove(); } fr._live = false; live = live.filter(function (x) { return x !== fr; }); }
+  var scrollT = null;
+  addEventListener('scroll', function () { clearTimeout(scrollT); scrollT = setTimeout(pump, 150); }, { passive: true });
   function want(fr) { if (!fr._live && queue.indexOf(fr) < 0) { fr._failed = false; queue.push(fr); } pump(); }
 
   /* ---------- export: one hidden full-size iframe, reused card by card and torn down afterwards ---------- */
